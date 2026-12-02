@@ -79,6 +79,23 @@ import { CTA_DEMO, CTA_TRIAL } from "./ctas.js";
           ></span>
         </a>
       </div>
+
+      <!-- Directory badges -->
+      <div class="flex flex-wrap items-center justify-center gap-4 mt-6">
+        <a
+          href="https://postyourstartup.com/startup/cdviz?ref=badge"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            src="https://postyourstartup.com/api/badge/cdviz?theme=dark"
+            alt="Featured on PostYourStartup"
+            width="212"
+            height="55"
+            loading="lazy"
+          />
+        </a>
+      </div>
     </div>
   </section>
 </template>
