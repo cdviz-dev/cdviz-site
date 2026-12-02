@@ -202,6 +202,29 @@ export default defineConfig({
             { text: "ArgoCD", link: "/docs/integrations/argocd" },
             { text: "Jira", link: "/docs/integrations/jira" },
             {
+              text: "Linear",
+              collapsed: true,
+              items: [
+                { text: "Webhook", link: "/docs/integrations/linear" },
+                {
+                  text: "GraphQL API (Polling)",
+                  link: "/docs/integrations/linear-graphql-api",
+                },
+              ],
+            },
+            {
+              text: "Google Cloud",
+              collapsed: true,
+              items: [
+                { text: "Cloud Build", link: "/docs/integrations/gcp-cloud-build" },
+                { text: "Cloud Run", link: "/docs/integrations/gcp-cloud-run" },
+                {
+                  text: "Artifact Registry",
+                  link: "/docs/integrations/gcp-artifact-registry",
+                },
+              ],
+            },
+            {
               text: "Kubernetes (via Kubewatch)",
               link: "/docs/integrations/kubewatch",
             },
