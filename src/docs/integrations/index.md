@@ -1,7 +1,7 @@
 ---
 title: Integrations
 description: |
-  Connect your SDLC tools to CDviz: collect events from GitHub, GitLab, Jenkins, ArgoCD, and Kubernetes;
+  Connect your SDLC tools to CDviz: collect events from GitHub, GitLab, Jenkins, ArgoCD, Kubernetes, Google Cloud, Jira, and Linear;
   report test and quality results from JUnit, TAP, and SARIF; store and visualize with PostgreSQL,
   ClickHouse, and Grafana; trigger automation with Argo Workflows.
 ---
@@ -33,6 +33,11 @@ Track repository, pipeline, and deployment activity as [CDEvents](../cdevents.md
 - **[ArgoCD](./argocd.md)**: GitOps deployment events via notifications
 - **[Kubernetes (via Kubewatch)](./kubewatch.md)**: cluster deployment events
 - **[Jira](./jira.md)**: ticket and version events (beta)
+- **[Linear Webhook](./linear.md)**: issue events as tickets
+- **[Linear GraphQL API (Polling)](./linear-graphql-api.md)**: backfill and pull-based tracking of Linear issues
+- **[Google Cloud Build](./gcp-cloud-build.md)**: build events via Pub/Sub, or REST API polling
+- **[Google Cloud Run](./gcp-cloud-run.md)**: service deployment events via audit logs, or REST API polling
+- **[Google Artifact Registry](./gcp-artifact-registry.md)**: container images published, via audit logs or REST API polling
 - **[CDEvents](./cdevents.md)**: any native producer, agent, or proxy sending CDEvents (v0.3–v0.5) to the webhook
 
 ## Report Test & Quality Results

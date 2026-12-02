@@ -42,7 +42,9 @@ export const GROUPS = [
   { id: "jenkins", label: "Jenkins", icon: "icon-[simple-icons--jenkins]" },
   { id: "argocd", label: "ArgoCD", icon: "icon-[simple-icons--argo]" },
   { id: "kubernetes", label: "Kubernetes", icon: "icon-[simple-icons--kubernetes]" },
+  { id: "gcp", label: "Google Cloud", icon: "icon-[simple-icons--googlecloud]" },
   { id: "jira", label: "Jira", icon: "icon-[simple-icons--jira]" },
+  { id: "linear", label: "Linear", icon: "icon-[simple-icons--linear]" },
   { id: "tests", label: "Test & Quality Reports", icon: "icon-[lucide--flask-conical]" },
   { id: "cdevents", label: "CDEvents", icon: "icon-[lucide--webhook]" },
   { id: "custom", label: "Custom", icon: "icon-[lucide--code]" },
@@ -57,7 +59,10 @@ export type Mapping =
   | { input: string; output: string };
 
 export interface Integration {
-  /** Matches the markdown filename under `src/docs/integrations/`, e.g. `github`. */
+  /**
+   * Matches the markdown filename under `src/docs/integrations/`, e.g. `github`. An integration
+   * documented in a section of another page (`page` with an anchor) gets an id of its own.
+   */
   id: string;
   /** Provider row it is displayed under in the coverage matrix. */
   group: GroupId;
@@ -371,6 +376,108 @@ export const integrations: Integration[] = [
     ],
   },
   {
+    id: "gcp-cloud-build",
+    group: "gcp",
+    name: "Cloud Build (Pub/Sub)",
+    page: "/docs/integrations/gcp-cloud-build",
+    source: `${community}/gcp_cloudbuild_webhook`,
+    plans: ["community", "pro"],
+    mappings: [
+      {
+        input: "cloud-builds topic, status QUEUED",
+        subject: "pipelineRun",
+        predicates: ["queued"],
+      },
+      {
+        input: "cloud-builds topic, status WORKING",
+        subject: "pipelineRun",
+        predicates: ["started"],
+      },
+      {
+        input: "cloud-builds topic, status SUCCESS/FAILURE/TIMEOUT/CANCELLED/…",
+        subject: "pipelineRun",
+        predicates: ["finished"],
+      },
+    ],
+  },
+  {
+    id: "gcp-cloud-build-rest-api",
+    group: "gcp",
+    name: "Cloud Build REST API (polling)",
+    page: "/docs/integrations/gcp-cloud-build#poll-the-cloud-build-rest-api",
+    source: `${community}/gcp_cloudbuild_rest_api`,
+    plans: ["community", "pro"],
+    mappings: [
+      {
+        input: "GET /v1/projects/{project}/builds",
+        subject: "pipelineRun",
+        predicates: ["queued", "started", "finished"],
+      },
+    ],
+  },
+  {
+    id: "gcp-cloud-run",
+    group: "gcp",
+    name: "Cloud Run (audit logs)",
+    page: "/docs/integrations/gcp-cloud-run",
+    source: `${community}/gcp_cloudrun_webhook`,
+    plans: ["community", "pro"],
+    mappings: [
+      { input: "Services.CreateService", subject: "service", predicates: ["deployed"] },
+      {
+        input: "Services.UpdateService / ReplaceService",
+        subject: "service",
+        predicates: ["upgraded"],
+      },
+      { input: "Services.DeleteService", subject: "service", predicates: ["removed"] },
+    ],
+  },
+  {
+    id: "gcp-cloud-run-rest-api",
+    group: "gcp",
+    name: "Cloud Run REST API (polling)",
+    page: "/docs/integrations/gcp-cloud-run#poll-the-cloud-run-admin-api",
+    source: `${community}/gcp_cloudrun_rest_api`,
+    plans: ["community", "pro"],
+    mappings: [
+      {
+        input: "GET /v2/projects/{project}/locations/{location}/services",
+        subject: "service",
+        predicates: ["deployed"],
+      },
+    ],
+  },
+  {
+    id: "gcp-artifact-registry",
+    group: "gcp",
+    name: "Artifact Registry (audit logs)",
+    page: "/docs/integrations/gcp-artifact-registry",
+    source: `${community}/gcp_artifactregistry_webhook`,
+    plans: ["community", "pro"],
+    mappings: [
+      {
+        input: "UploadDockerImage / CreateDockerImage / CreateTag",
+        subject: "artifact",
+        predicates: ["published"],
+      },
+    ],
+  },
+  {
+    id: "gcp-artifact-registry-rest-api",
+    group: "gcp",
+    name: "Artifact Registry REST API (polling)",
+    page: "/docs/integrations/gcp-artifact-registry#poll-the-artifact-registry-rest-api",
+    source: `${community}/gcp_artifactregistry_rest_api`,
+    plans: ["community", "pro"],
+    mappings: [
+      {
+        input: "GET …/repositories/{repository}/packages/{package}/versions",
+        subject: "artifact",
+        predicates: ["published"],
+      },
+    ],
+  },
+  {
     id: "jira",
     group: "jira",
     name: "Webhook",
@@ -383,6 +490,49 @@ export const integrations: Integration[] = [
       { input: "issue_updated (other status)", subject: "ticket", predicates: ["updated"] },
       { input: "issue_updated (status done)", subject: "ticket", predicates: ["closed"] },
       { input: "issue_deleted (no resolution)", subject: "ticket", predicates: ["closed"] },
+    ],
+  },
+  {
+    id: "linear",
+    group: "linear",
+    name: "Webhook",
+    page: "/docs/integrations/linear",
+    source: `${community}/linear_webhook`,
+    plans: ["community", "pro"],
+    mappings: [
+      { input: "Issue / create", subject: "ticket", predicates: ["created"] },
+      {
+        input: "Issue / update (moved to a closed state)",
+        subject: "ticket",
+        predicates: ["closed"],
+      },
+      { input: "Issue / update (other)", subject: "ticket", predicates: ["updated"] },
+      { input: "Issue / remove (issue not closed)", subject: "ticket", predicates: ["closed"] },
+    ],
+  },
+  {
+    id: "linear-graphql-api",
+    group: "linear",
+    name: "GraphQL API (polling)",
+    page: "/docs/integrations/linear-graphql-api",
+    source: `${community}/linear_graphql_api`,
+    plans: ["community", "pro"],
+    mappings: [
+      {
+        input: "issues query, createdAt in the window",
+        subject: "ticket",
+        predicates: ["created"],
+      },
+      {
+        input: "issues query, completedAt or canceledAt in the window",
+        subject: "ticket",
+        predicates: ["closed"],
+      },
+      {
+        input: "issues query, updatedAt in the window",
+        subject: "ticket",
+        predicates: ["updated"],
+      },
     ],
   },
   {
